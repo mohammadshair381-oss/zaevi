@@ -12,22 +12,32 @@
 @import url('luxury-enhancements.css');
 @import url('zaevi-animations.css');
 
-/* ---------- Tokens ---------- */
+/* ---------- Tokens ----------
+   Maison Couture palette. Site Studio writes the published accent straight onto the page
+   (js/zaevi-studio.js): --rouge, --rouge-deep, --rouge-light, --gold-light, --gold-glow,
+   --line-gold, --shadow-gold and --zaevi-gold*. Crimson is their default here. Antique
+   gold (--antique-*, and --gold/--gold-dark which point to it) is never written by
+   Studio, so gold details stay gold whichever accent is published. */
 :root{
   color-scheme:light;
   --paper:#f6f2eb;
   --paper-soft:#fbf9f5;
-  --paper-deep:#ebe4d8;
+  --champagne-surface:#efe7da;
+  --paper-deep:#e4d8c6;
   --ink:#171311;
   --ink-2:#3b342f;
   --on-ink:#fbf9f5;
   --muted:#6b6158;
-  --muted-2:#7f7468;
+  --muted-2:#74695d;
   --rouge:#a8101f;
   --rouge-deep:#7a0612;
   --rouge-light:#c20d22;
-  --gold:#9c7a4a;
-  --gold-dark:#7a5c33;
+  --antique-gold:#9c7a4a;
+  --antique-gold-dark:#7a5c33;
+  --antique-line:rgba(156,122,74,.40);
+  --warning:#8a5a12;
+  --gold:var(--antique-gold);
+  --gold-dark:var(--antique-gold-dark);
   --gold-light:#efe6d6;
   --gold-glow:rgba(156,122,74,.22);
   --red:var(--rouge);

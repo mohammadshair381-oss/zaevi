@@ -27,7 +27,7 @@
   left: 0;
   width: 6px;
   height: 6px;
-  background: #f1efff;
+  background: #fbf9f5;
   border-radius: 50%;
   pointer-events: none;
   z-index: 999999;
@@ -42,7 +42,7 @@
   left: 0;
   width: 34px;
   height: 34px;
-  border: 1.2px solid rgba(167,139,250, 0.55);
+  border: 1.2px solid color-mix(in srgb, var(--zaevi-gold, #a8101f) 55%, transparent);
   border-radius: 50%;
   pointer-events: none;
   z-index: 999998;
@@ -58,8 +58,8 @@
 #zaevi-cursor-ring.is-hovering {
   width: 58px;
   height: 58px;
-  border-color: var(--zaevi-gold, #a78bfa);
-  background: rgba(167,139,250, 0.08);
+  border-color: var(--zaevi-gold, #a8101f);
+  background: color-mix(in srgb, var(--zaevi-gold, #a8101f) 8%, transparent);
 }
 
 #zaevi-cursor-ring.is-clicking {
@@ -108,7 +108,7 @@
 #zaevi-page-veil .veil-line {
   width: 60px;
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--zaevi-gold, #a78bfa), transparent);
+  background: linear-gradient(90deg, transparent, var(--zaevi-gold, #a8101f), transparent);
   margin-top: 18px;
   animation: veilLinePulse 1.2s infinite ease-in-out;
 }
@@ -151,9 +151,9 @@
 }
 
 .hero-3d-btn {
-  background: rgba(6,7,13, 0.62);
+  background: rgba(23,19,17, 0.62);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(241,239,255, 0.24);
+  border: 1px solid rgba(251,249,245, 0.24);
   color: #fff;
   font-family: var(--zaevi-font-sans, inherit);
   font-size: 10px;
@@ -166,8 +166,8 @@
 
 .hero-3d-btn:hover,
 .hero-3d-btn.active {
-  background: var(--zaevi-gold, #a78bfa);
-  border-color: var(--zaevi-gold, #a78bfa);
+  background: var(--zaevi-gold, #a8101f);
+  border-color: var(--zaevi-gold, #a8101f);
   color: #fff;
   font-weight: 600;
 }
@@ -178,7 +178,7 @@
 #zaevi3dStudio {
   position: fixed;
   inset: 0;
-  background: radial-gradient(circle at 50% 42%, #2a2170 0%, #0b0c1a 46%, #070405 100%);
+  background: radial-gradient(circle at 50% 42%, #2a2420 0%, #171311 46%, #0e0b0a 100%);
   z-index: 999900;
   opacity: 0;
   visibility: hidden;
@@ -214,7 +214,7 @@
 
 .studio-subtitle {
   font-size: 10.5px;
-  color: var(--zaevi-gold-dark, #c4b5fd);
+  color: var(--zaevi-gold-dark, #7a0612);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   margin-top: 3px;
@@ -236,7 +236,7 @@
 
 .studio-close:hover {
   background: #fff;
-  color: #06070d;
+  color: #171311;
   border-color: #fff;
   transform: rotate(90deg);
 }
@@ -272,18 +272,18 @@
 .hotspot-beacon {
   width: 12px;
   height: 12px;
-  background: var(--zaevi-gold, #a78bfa);
+  background: var(--zaevi-gold, #a8101f);
   border-radius: 50%;
   position: absolute;
   top: 7px;
   left: 7px;
-  box-shadow: 0 0 10px rgba(167,139,250, 0.8);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--zaevi-gold, #a8101f) 80%, transparent);
 }
 
 .hotspot-pulse {
   position: absolute;
   inset: 0;
-  border: 1.5px solid var(--zaevi-gold, #a78bfa);
+  border: 1.5px solid var(--zaevi-gold, #a8101f);
   border-radius: 50%;
   animation: hotspotRipple 2s infinite ease-out;
 }
@@ -298,9 +298,9 @@
   left: 36px;
   top: -12px;
   width: 220px;
-  background: rgba(9,10,20, 0.94);
+  background: rgba(23,19,17, 0.94);
   backdrop-filter: blur(12px);
-  border: 1px solid var(--zaevi-gold, #a78bfa);
+  border: 1px solid var(--zaevi-gold, #a8101f);
   padding: 12px 14px;
   pointer-events: none;
   opacity: 0;
@@ -352,7 +352,7 @@
 }
 
 .studio-hint span {
-  color: var(--zaevi-gold-dark, #c4b5fd);
+  color: var(--zaevi-gold-dark, #7a0612);
   font-size: 14px;
 }
 
@@ -375,8 +375,8 @@
 
 .lighting-btn.active,
 .lighting-btn:hover {
-  background: var(--zaevi-gold, #a78bfa);
-  border-color: var(--zaevi-gold, #a78bfa);
+  background: var(--zaevi-gold, #a8101f);
+  border-color: var(--zaevi-gold, #a8101f);
   color: #fff;
   font-weight: 600;
 }
@@ -398,7 +398,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--zaevi-gold, #a78bfa);
+  background: var(--zaevi-gold, #a8101f);
   z-index: 999980;
   animation: wishBurst 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
@@ -416,8 +416,8 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: radial-gradient(circle, #fff 0%, var(--zaevi-gold, #a78bfa) 70%, transparent 100%);
-  box-shadow: 0 0 14px var(--zaevi-gold, #a78bfa);
+  background: radial-gradient(circle, #fff 0%, var(--zaevi-gold, #a8101f) 70%, transparent 100%);
+  box-shadow: 0 0 14px var(--zaevi-gold, #a8101f);
   pointer-events: none;
   z-index: 999982;
   animation: flyToBag 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
@@ -433,7 +433,7 @@
    8. Split Typography & Editorial Shimmer
    -------------------------------------------------------------------------- */
 .luxury-shimmer {
-  background: linear-gradient(110deg, #f4f2ff 0%, #f4f2ff 38%, #f9a8d4 50%, #f4f2ff 62%, #f4f2ff 100%);
+  background: linear-gradient(110deg, #fbf9f5 0%, #fbf9f5 38%, #d8c3a5 50%, #fbf9f5 62%, #fbf9f5 100%);
   background-size: 200% auto;
   color: #fff;
   background-clip: text;

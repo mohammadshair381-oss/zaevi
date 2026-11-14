@@ -16,7 +16,7 @@
   --zaevi-charcoal: #2a2420;
   --zaevi-silk: #fbf9f5;
   --zaevi-paper: #f6f2eb;
-  --zaevi-parchment: #ebe4d8;
+  --zaevi-parchment: #e4d8c6;
   --zaevi-hairline: rgba(23,19,17, 0.12);
   --zaevi-hairline-strong: rgba(23,19,17, 0.28);
   --zaevi-hairline-gold: rgba(156,122,74, 0.45);
@@ -229,7 +229,7 @@ body .nav.light {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at var(--sheen-x, 50%) var(--sheen-y, 50%), rgba(255, 255, 255, 0.28) 0%, rgba(167,139,250, 0.12) 30%, transparent 65%),
+  background: radial-gradient(circle at var(--sheen-x, 50%) var(--sheen-y, 50%), rgba(255, 255, 255, 0.28) 0%, rgba(216,195,165, 0.12) 30%, transparent 65%),
               linear-gradient(180deg, transparent 65%, rgba(0, 0, 0, 0.55) 100%);
   opacity: 0;
   transition: opacity 0.35s ease;
