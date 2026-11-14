@@ -2250,3 +2250,20 @@ footer h2,footer h4{color:var(--maison-champagne)}
     animation-duration:14s!important;animation-iteration-count:infinite!important;
   }
 }
+
+/* ---------- Product page: the made-to-order (bespoke) note ----------
+   An ivory card with a hairline border and a 2px crimson left edge. The heading is set
+   in crimson small capitals and the text in the muted colour. The note's markup and
+   wording in product.html are unchanged; its line break is hidden because the heading
+   is now a block of its own. */
+.atelier-badge{
+  margin-top:24px;padding:18px 22px 19px;
+  border:1px solid var(--line);border-left:2px solid var(--rouge);
+  background:var(--paper-soft);color:var(--muted);
+  font-size:13px;line-height:1.75;
+}
+.atelier-badge strong{
+  display:block;margin-bottom:6px;
+  font-size:10px;font-weight:400;letter-spacing:.3em;text-transform:uppercase;color:var(--rouge);
+}
+.atelier-badge br{display:none}
