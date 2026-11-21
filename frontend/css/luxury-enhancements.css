@@ -190,7 +190,7 @@ body .nav.light {
   transition: color 0.25s var(--zaevi-ease-couture), opacity 0.25s;
 }
 .links a::after {
-  background: currentColor !important;
+  background: var(--nav-underline, currentColor) !important;
   height: 1px !important;
 }
 .bagnum {
@@ -1030,9 +1030,11 @@ body .nav.light {
   background: rgba(23,19,17, 0.45);
 }
 
-/* ---------- Global Haute-Couture Accessibility & Polish ---------- */
+/* ---------- Global Haute-Couture Accessibility & Polish ----------
+   The ring colour can be set per area with --focus-ring (storefront pages do this in
+   style.css); without it the ring keeps the accent colour, as the admin does. */
 :focus-visible {
-  outline: 2px solid var(--zaevi-gold-dark) !important;
+  outline: 2px solid var(--focus-ring, var(--zaevi-gold-dark)) !important;
   outline-offset: 3px !important;
 }
 

@@ -2277,3 +2277,128 @@ footer h2,footer h4{color:var(--maison-champagne)}
   font-size:10px;font-weight:400;letter-spacing:.3em;text-transform:uppercase;color:var(--rouge);
 }
 .atelier-badge br{display:none}
+
+/* ============================================================
+   Maison Couture — shared components (R2)
+   Announcement bar, navigation, buttons and links, search, mobile menu, bag drawer,
+   footer, form fields, keyboard focus, quick view and toasts. Presentation only: every
+   class, id and behaviour is unchanged.
+   Scope: these selectors exist only on storefront pages. Storefront-wide values are set
+   on body[class] — every storefront page has a body class and the admin's body has
+   none — so the admin console, which also loads this file, is not affected.
+   ============================================================ */
+
+/* ---------- Keyboard focus ----------
+   One ring for the storefront: charcoal on ivory, champagne on the espresso bands.
+   luxury-enhancements.css draws it as var(--focus-ring, …). Underlined fields show
+   focus with a stronger underline instead of a box. */
+body[class]{--focus-ring:var(--ink)}
+body[class] .luxury-ticker,
+body[class] footer,
+body[class] .hero,
+body[class] .pagehero,
+body[class] .manifesto,
+body[class] .zaevi-toast,
+body.has-hero .nav:not(.light){--focus-ring:var(--maison-champagne)}
+body:has(.search.open) .nav{--focus-ring:var(--ink)}
+.forminput,.acct-field input,.search input,.newsletter input{--focus-ring:transparent}
+.forminput:focus,.acct-field input:focus{box-shadow:0 1px 0 0 var(--rouge-light)}
+textarea.forminput:focus{box-shadow:0 0 0 1px var(--rouge-light)}
+.search input:focus{box-shadow:0 1px 0 0 var(--ink)}
+.newsletter form:focus-within{box-shadow:0 1px 0 0 var(--ink)}
+/* Controls that sit on photographs get an ivory halo inside the ring, so focus shows on
+   light and dark images alike. */
+.product-quick-actions button:focus-visible,.wish:focus-visible,.quick-view-close:focus-visible{box-shadow:0 0 0 3px var(--paper-soft)}
+
+/* ---------- Announcement bar: champagne capitals on espresso ---------- */
+.luxury-ticker{font-size:10px;letter-spacing:.3em;color:var(--maison-champagne)}
+.luxury-ticker-item{color:var(--maison-champagne)}
+.luxury-ticker-item:hover,.luxury-ticker-item:focus-visible{color:var(--maison-ivory)}
+.luxury-ticker-item .ticker-arrow{color:currentColor;opacity:.6}
+.luxury-ticker-item:hover .ticker-arrow,.luxury-ticker-item:focus-visible .ticker-arrow{color:var(--maison-ivory);opacity:1}
+.luxury-ticker-item::after{color:var(--antique-gold);opacity:.9}
+
+/* ---------- Navigation ----------
+   Light, widely set capitals. The underline now draws out from the centre; the current
+   page keeps a full underline in antique gold. */
+.links a{font-size:10.5px;font-weight:400;letter-spacing:.24em}
+.links a::after{left:50%;bottom:11px;transform:translateX(-50%);transition:width .45s var(--ease-out)}
+.links a[aria-current="page"]{--nav-underline:var(--antique-gold)}
+@media (min-width:1181px){.links{gap:clamp(16px,1.7vw,28px)}}
+.nav .bagnum{min-width:16px;height:16px;margin-left:6px;padding:0 4px;font-size:9px;font-weight:500}
+/* While search is open the header turns ivory too, so the overlay reads full-screen. */
+body:has(.search.open) .nav{background:rgba(246,242,235,.985);color:var(--ink);border-bottom-color:var(--line)}
+body:has(.search.open) .nav .brand img{filter:none}
+body:has(.search.open) .nav .links a[aria-current="page"]{color:var(--ink)}
+body:has(.search.open) .nav .right a[data-search],body:has(.search.open) .nav .right a[data-search]:hover{color:var(--ink);opacity:1}
+
+/* ---------- Buttons and links ----------
+   Charcoal primary, hairline secondary, quiet text actions. Sizes are unchanged; the
+   capitals are lighter and more open. Crimson stays for hover (set in the base rules). */
+body .button,body .add{font-weight:400;font-size:10.5px;letter-spacing:.24em}
+.newsletter button.button,.drawer .checkout{font-size:10.5px;letter-spacing:.24em}
+body .button--secondary{background:transparent}
+body .button--quiet:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.arrow{font-weight:400;font-size:10.5px;letter-spacing:.24em}
+.label{font-weight:400;font-size:10.5px;letter-spacing:.22em;color:var(--ink-2)}
+
+/* ---------- Search overlay ---------- */
+.search input{border-bottom-color:var(--line-strong);padding-bottom:20px}
+.search input::-webkit-search-cancel-button{
+  -webkit-appearance:none;appearance:none;width:22px;height:22px;cursor:pointer;opacity:.5;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M5 5l12 12M17 5L5 17' stroke='%23171311' stroke-width='1.2' fill='none'/%3E%3C/svg%3E") center/20px no-repeat;
+}
+.search input::-webkit-search-cancel-button:hover{opacity:1}
+.search-hint{font-size:10.5px;letter-spacing:.26em;color:var(--antique-gold-dark)}
+
+/* ---------- Mobile menu: a full-height ivory panel ---------- */
+.mobilemenu{height:100dvh;max-height:none}
+body.has-luxury-ticker .mobilemenu,body:has(.luxury-ticker) .mobilemenu{height:calc(100dvh - var(--zaevi-ticker-h));max-height:none}
+.mobilemenu-head{border-bottom-color:var(--antique-line)}
+.mobile-links{flex:1 1 auto}
+.mobile-links a{min-height:52px;font-size:clamp(22px,6vw,26px)}
+.mobile-links a::after{color:var(--antique-gold)}
+.mobilemenu .mobile-utility{min-height:46px;font-size:10.5px;font-weight:400;letter-spacing:.24em;color:var(--ink)}
+.mobilemenu-foot a{letter-spacing:.18em}
+@media (max-height:480px){
+  .mobile-links a{min-height:40px;font-size:20px}
+  .mobilemenu .mobile-utility{min-height:38px}
+}
+
+/* ---------- Bag drawer ---------- */
+.drawer{background:var(--paper-soft)}
+.drawer-head{border-bottom-color:var(--antique-line)}
+.cartmeta{color:var(--ink-2);font-variant-numeric:lining-nums tabular-nums}
+.qty-control{background:transparent}
+.qty-btn{width:32px;height:32px;font-weight:300}
+.cartrow-info .qty-btn{width:32px;height:32px}
+.qty-value{font-weight:400;font-variant-numeric:tabular-nums}
+.remove:hover{background:transparent;color:var(--rouge)}
+.cart-toast{border-color:var(--antique-line);background:var(--champagne-surface);color:var(--antique-gold-dark);font-size:10px;letter-spacing:.24em}
+.drawer .total{font-size:10.5px;letter-spacing:.24em}
+.drawer .total strong{font-size:26px;font-weight:400;letter-spacing:.01em;font-variant-numeric:lining-nums}
+
+/* ---------- Footer ---------- */
+footer.site-footer{border-top:1px solid var(--antique-line)}
+footer h2,footer h4{font-size:10px;font-weight:400;letter-spacing:.32em;color:var(--maison-champagne)}
+footer li{margin-bottom:12px;letter-spacing:.01em}
+footer li a{
+  color:rgba(243,238,231,.72);
+  text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:1px;text-underline-offset:5px;
+  transition:color .25s var(--ease),text-decoration-color .25s var(--ease);
+}
+footer li a:hover{color:var(--maison-ivory);text-decoration-color:var(--antique-gold)}
+.foot-meta{letter-spacing:.22em}
+footer .bottom{border-top-color:var(--antique-line);letter-spacing:.16em}
+
+/* ---------- Form fields ---------- */
+.forminput{font-size:15px}
+.auth-error{font-size:12.5px;letter-spacing:.01em}
+
+/* ---------- Quick view and toasts ---------- */
+.quick-view-dialog{border-color:var(--line);border-radius:0}
+.quick-view-close{width:40px;height:40px;background:var(--paper-soft);border-color:var(--line-strong);font-size:18px}
+.zaevi-toast{border-left:2px solid var(--antique-gold);padding:16px 20px}
+.zaevi-toast-icon{color:var(--antique-gold)}
+.zaevi-toast-title{font-size:10.5px;font-weight:400;letter-spacing:.24em;color:var(--maison-champagne)}
+.zaevi-toast-desc{font-size:13px;color:rgba(243,238,231,.82)}
