@@ -55,6 +55,7 @@ export const CMS_DEFAULT_SETTINGS = Object.freeze({
   announcementEnabled: false,
   announcementText: '',
   announcementLink: '',
+  soundEnabled: true,
   socialLinks: {},
   defaultSeoTitle: 'ZAEVI',
   defaultSeoDescription: 'Production-on-demand fashion by ZAEVI.',
@@ -472,6 +473,7 @@ export function validateWebsiteSettings(input, current = null) {
     'announcementEnabled',
     'announcementText',
     'announcementLink',
+    'soundEnabled',
     'socialLinks',
     'defaultSeoTitle',
     'defaultSeoDescription',
@@ -522,6 +524,13 @@ export function validateWebsiteSettings(input, current = null) {
       addError(errors, 'settings.announcementEnabled', 'must be a boolean');
     } else {
       value.announcementEnabled = input.announcementEnabled;
+    }
+  }
+  if (input.soundEnabled !== undefined) {
+    if (typeof input.soundEnabled !== 'boolean') {
+      addError(errors, 'settings.soundEnabled', 'must be a boolean');
+    } else {
+      value.soundEnabled = input.soundEnabled;
     }
   }
   if (input.announcementText !== undefined) {

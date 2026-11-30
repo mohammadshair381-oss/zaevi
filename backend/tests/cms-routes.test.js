@@ -273,6 +273,33 @@ test('CMS admin can read and update global settings', async () => {
   assert.equal(updated.body.data.primaryColor, '#123456');
 });
 
+test('storefront sound is on by default and the admin can turn it off for every visitor', async () => {
+  const db = buildDb();
+  const app = createApp({ db, logger: { log() {}, error() {} }, sessionSecret: SESSION_SECRET });
+
+  const before = await request(app).get('/api/cms/settings/public');
+  assert.equal(before.body.data.soundEnabled, true);
+
+  const agent = request.agent(app);
+  await agent.post('/api/auth/register').send({ email: 'cms-sound@zaevi.test', password: 'CmsAdminPass123!' });
+  const customer = [...db.__customers.values()].find((row) => row.email === 'cms-sound@zaevi.test');
+  customer.role = 'admin';
+  await agent.post('/api/auth/login').send({ email: 'cms-sound@zaevi.test', password: 'CmsAdminPass123!' });
+  const csrf = readCsrfToken((await agent.get('/api/admin/cms/settings')).headers['set-cookie'] || []);
+
+  const invalid = await agent.put('/api/admin/cms/settings').set('x-csrf-token', csrf).send({ soundEnabled: 'no' });
+  assert.equal(invalid.status, 400);
+
+  const off = await agent.put('/api/admin/cms/settings').set('x-csrf-token', csrf).send({ soundEnabled: false });
+  assert.equal(off.status, 200);
+  assert.equal(off.body.data.soundEnabled, false);
+  const after = await request(app).get('/api/cms/settings/public');
+  assert.equal(after.body.data.soundEnabled, false);
+
+  const anonymous = await request(app).put('/api/admin/cms/settings').send({ soundEnabled: true });
+  assert.equal(anonymous.status, 404); // admin routes are hidden from visitors
+});
+
 test('CMS settings update rejects invalid values and missing CSRF', async () => {
   const db = buildDb();
   const app = createApp({ db, logger: { log() {}, error() {} }, sessionSecret: SESSION_SECRET });

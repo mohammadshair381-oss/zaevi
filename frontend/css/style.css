@@ -3308,3 +3308,13 @@ body:has(.search.open) .nav{background:var(--paper)}
    scrollbar, and inner panels (bag, search, quick view) keep theirs. */
 html:has(>body[class]){scrollbar-width:none}
 html:has(>body[class])::-webkit-scrollbar{display:none;width:0;height:0}
+
+/* ============================================================
+   Sound switch in the footer's bottom row (added by zaevi-animations.js while the
+   admin has storefront sound turned on). It reads as one of the footer links.
+   ============================================================ */
+.site-footer .bottom .sound-toggle{
+  background:none;border:0;padding:0;margin:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;
+  text-decoration:underline;text-underline-offset:3px;cursor:pointer
+}
+.site-footer .bottom .sound-toggle:focus-visible{outline:1px solid currentColor;outline-offset:3px}

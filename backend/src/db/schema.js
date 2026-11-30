@@ -2231,6 +2231,11 @@ export const MODELS = {
         maxLength: 1024,
         default: ''
       },
+      soundEnabled: {
+        type: 'boolean',
+        required: true,
+        default: true
+      },
       socialLinks: {
         type: 'json',
         required: false

@@ -706,6 +706,7 @@ const PUBLIC_SETTINGS_FIELDS = [
   'announcementEnabled',
   'announcementText',
   'announcementLink',
+  'soundEnabled',
   'socialLinks',
   'defaultSeoTitle',
   'defaultSeoDescription',

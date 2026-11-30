@@ -16,7 +16,15 @@ import {
 test('CMS defaults are safe and complete', () => {
   assert.equal(CMS_DEFAULT_SETTINGS.primaryColor, '#111111');
   assert.equal(CMS_DEFAULT_SETTINGS.announcementEnabled, false);
+  assert.equal(CMS_DEFAULT_SETTINGS.soundEnabled, true);
   assert.deepEqual(CMS_DEFAULT_SETTINGS.socialLinks, {});
+});
+
+test('validateWebsiteSettings accepts only a boolean soundEnabled', () => {
+  assert.equal(validateWebsiteSettings({ soundEnabled: false }).value.soundEnabled, false);
+  const invalid = validateWebsiteSettings({ soundEnabled: 'off' });
+  assert.equal(invalid.value, null);
+  assert.ok(invalid.errors.some((error) => error.includes('soundEnabled')));
 });
 
 test('normalizeSlug accepts lowercase slugs and rejects unsafe values', () => {

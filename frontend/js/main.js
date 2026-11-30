@@ -903,6 +903,8 @@ function accountDetailsHtml(st){
     +row('Member since',accountDate(p.createdAt))
     +'</div>'
     +'<div class="acct-detail-note"><h3>Profile changes</h3><p>Name, email and password changes are handled personally by Client Services so your account and order records stay consistent.</p><a class="acct-textlink" href="contact">Contact Client Services</a></div>'
+    // Sound preference: shown and wired by zaevi-animations.js while the site has sound turned on.
+    +'<div class="acct-detail-note" data-sound-pref hidden><h3>Sound effects</h3><p>Soft sounds when you add a piece to your bag, save one to your wishlist or open your bag. Your choice is kept on this device.</p><button type="button" class="acct-textlink" data-sound-toggle role="switch" aria-checked="true">Sound effects<span data-sound-state aria-hidden="true">: On</span></button></div>'
     +'</section>';
 }
 const ACCOUNT_REQUEST_LABELS={pending:'Waiting for our reply',approved:'Approved',rejected:'Declined',received:'Received',in_transit:'On its way back',shipped:'On its way',delivered:'Delivered',completed:'Completed',refunded:'Refunded',processed:'Refund sent',not_applicable:''};
