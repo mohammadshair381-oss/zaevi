@@ -2522,3 +2522,212 @@ footer .bottom{border-top-color:var(--antique-line);letter-spacing:.16em}
 
 /* ---------- 12. Ribbons: flush between the newsletter and the footer ---------- */
 .home-page .studio-ribbon{margin:0}
+
+/* ============================================================
+   Hybrid Luxury — design foundation (Phase 1)
+   Tokens and utilities for the cinematic layer, applied to what already exists:
+   a more readable label scale, one section-spacing scale, a still film grain on the dark
+   surfaces, and reduced-motion rules. The transition and vignette utilities are not used
+   by any page yet; the homepage phase applies them.
+   The admin console loads this file but its <body> has no class, so every label rule
+   starts with body[class]; the other rules use classes the admin does not have.
+   ============================================================ */
+
+/* ---------- 1. Tokens ---------- */
+:root{
+  /* Motion: one set of durations and curves for everything new. Reduced motion
+     collapses the durations (section 7), so anything built on them stops on its own. */
+  --motion-instant:120ms;
+  --motion-fast:200ms;
+  --motion-base:360ms;
+  --motion-slow:700ms;
+  --motion-cinematic:1400ms;
+  --ease-standard:cubic-bezier(.22,.61,.36,1);
+  --ease-emphasis:cubic-bezier(.16,1,.3,1);
+  --ease-cinematic:cubic-bezier(.7,0,.2,1);
+  --ease-exit:cubic-bezier(.4,0,1,1);
+
+  /* Cinema surfaces: the dark world the homepage opens in, warm near-black to espresso.
+     Text and lines use the house ivory and champagne. The glow follows the accent that
+     Site Studio publishes, through --rouge. */
+  --cinema-0:#0a0706;
+  --cinema-1:#110c0a;
+  --cinema-2:var(--maison-espresso);
+  --cinema-3:#221a16;
+  --cinema-text:var(--maison-ivory);
+  --cinema-text-muted:rgba(243,238,231,.68);
+  --cinema-accent:var(--maison-champagne);
+  --cinema-line:rgba(216,195,165,.2);
+  --cinema-glow:color-mix(in srgb,var(--rouge) 30%,transparent);
+
+  /* Dark-to-ivory transitions: how tall the dissolve is, and the colours it passes through. */
+  --cinema-fade:clamp(120px,22vh,260px);
+  --cinema-to-ivory:linear-gradient(180deg,var(--cinema-1) 0,#21180f 14%,#3d3027 30%,#6b5a4b 46%,#a08c75 61%,#cdbca5 75%,#e8ddcc 88%,var(--paper) 100%);
+  /* An eased fade (slow start, soft end), so the dark thins out gradually instead of
+     passing through a long band of flat grey. */
+  --cinema-fade-mask:linear-gradient(180deg,#000 calc(100% - var(--cinema-fade)),rgba(0,0,0,.92) calc(100% - var(--cinema-fade)*.78),rgba(0,0,0,.7) calc(100% - var(--cinema-fade)*.55),rgba(0,0,0,.38) calc(100% - var(--cinema-fade)*.32),rgba(0,0,0,.1) calc(100% - var(--cinema-fade)*.12),transparent 100%);
+
+  /* Film grain: a still 160px tile of light, fine noise (an inline SVG, so nothing is
+     fetched). Drawn over dark surfaces only, at a low opacity, with no blend mode, so it
+     composites cheaply even above the WebGL silk. */
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .93 0 0 0 0 .9 1.5 0 0 0 -.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --grain-opacity:.11;
+  --vignette:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(10,7,6,.55) 100%);
+
+  /* Labels: small capitals read at 11–11.5px with moderate tracking, instead of
+     9–10.5px set very wide. */
+  --label-size:11.5px;
+  --label-track:.18em;
+  --label-size-sm:11px;
+  --label-track-sm:.12em;
+  --label-track-cue:.24em;
+
+  /* Section rhythm: three steps. The minimums are tighter than before on phones. */
+  --space-section-lg:clamp(72px,11vw,140px);
+  --space-section:clamp(64px,10vw,130px);
+  --space-section-sm:clamp(48px,7vw,96px);
+  --space-stack:clamp(28px,3.4vw,48px);
+}
+
+/* ---------- 2. Label typography ----------
+   Primary labels: navigation, buttons, text arrows, form labels and the bag total. */
+body[class] .links a,
+body[class] .button,
+body[class] .add,
+body[class] .drawer .checkout,
+body[class] .arrow,
+body[class] .mobilemenu .mobile-utility,
+body[class] .drawer .total,
+body[class] .search-hint,
+body[class] .zaevi-toast-title,
+body[class] .cart-toast{font-size:var(--label-size);letter-spacing:var(--label-track)}
+body[class] .label{font-size:var(--label-size);letter-spacing:.16em}
+/* Eyebrows keep their weight and a slightly wider measure. */
+body[class] .eyebrow{font-size:var(--label-size);letter-spacing:.2em}
+body[class] .hero .eyebrow{font-size:var(--label-size);letter-spacing:var(--label-track-cue)}
+body[class] .hero-sub{font-size:var(--label-size);letter-spacing:var(--label-track-cue)}
+/* Cues: the announcement bar, footer headings, the scroll cue and the carousel count. */
+body[class] .luxury-ticker{font-size:var(--label-size-sm);letter-spacing:.22em}
+body[class] footer h2,
+body[class] footer h4{font-size:var(--label-size-sm);letter-spacing:var(--label-track-cue)}
+body[class] .scroll{font-size:var(--label-size-sm);letter-spacing:.28em}
+body[class] .coverflow-count{font-size:var(--label-size);letter-spacing:.22em}
+body[class] .atelier-badge strong{font-size:var(--label-size-sm);letter-spacing:.22em}
+/* Small labels: badges, chips, pills and the account's meta text, which were 9–10px. */
+body[class] .badge,
+body[class] .bespoke-chip,
+body[class] .cartrow-info .sizechip,
+body[class] .acct-pill,
+body[class] .acct-view,
+body[class] .acct-filter,
+body[class] .acct-head-count,
+body[class] .acct-refresh,
+body[class] .acct-ref,
+body[class] .acct-stat-label,
+body[class] .acct-textlink,
+body[class] .acct-count,
+body[class] .acct-field span,
+body[class] .acct-address-top strong,
+body[class] .acct-detail-block h3,
+body[class] .address-card .address-default,
+body[class] .studio-countdown-cell span{font-size:var(--label-size-sm);letter-spacing:var(--label-track-sm)}
+/* Card quick actions grow on wider screens only; phones keep their compact three-up row. */
+@media (min-width:761px){
+  body[class] .quick-view-btn,
+  body[class] .quick-3d-btn,
+  body[class] .quick-add-btn{font-size:var(--label-size-sm);letter-spacing:.12em}
+}
+
+/* ---------- 3. Section rhythm ----------
+   Same-weight selectors placed last, so a page's own spacing (the homepage editorial
+   sections, content pages) still takes precedence. */
+.section{padding-block:var(--space-section-lg)}
+.manifesto{padding-block:var(--space-section-lg)}
+.newsletter{padding-block:var(--space-section)}
+.shop,.feature{padding-bottom:var(--space-section)}
+.catalog{padding-top:var(--space-section-sm);padding-bottom:var(--space-section)}
+.detail{padding-bottom:var(--space-section)}
+.home-journal,.service-links{padding-block:var(--space-section-sm)}
+.article-body{padding-top:var(--space-section-sm)}
+
+/* ---------- 4. Cinema surfaces and film grain ----------
+   Utilities for new dark sections, then the grain on the dark surfaces that exist now:
+   the homepage banner, the manifesto bands and the footer. The grain sits under each
+   surface's text and never takes the pointer. */
+.cinema-surface{background:var(--cinema-1);color:var(--cinema-text)}
+.cinema-surface--deep{background:var(--cinema-0)}
+.cinema-surface--raised{background:var(--cinema-3)}
+.cinema-grain{position:relative;isolation:isolate}
+.cinema-grain::after,
+.home-page .hero::after,
+.manifesto::after,
+body[class] footer.site-footer::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:var(--grain);background-size:160px 160px;opacity:var(--grain-opacity);
+}
+.cinema-grain::after{z-index:1}
+.home-page .hero::after{z-index:1}
+.manifesto::after{z-index:0}
+body[class] footer.site-footer::before{z-index:0}
+/* Vignette: darkens the edges of a dark surface. It uses ::before; the grain uses ::after. */
+.cinema-vignette{position:relative;isolation:isolate}
+.cinema-vignette::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--vignette)}
+
+/* ---------- 5. Dark-to-ivory transitions ----------
+   The page behind every section is ivory, so a dark section dissolves into it by fading
+   its own edge (a mask), with no extra element. Applied by the homepage phase. */
+.cinema-fade-out,
+.cinema-dissolve{-webkit-mask-image:var(--cinema-fade-mask);mask-image:var(--cinema-fade-mask)}
+.cinema-fade-in{
+  -webkit-mask-image:linear-gradient(0deg,#000 calc(100% - var(--cinema-fade)),rgba(0,0,0,.92) calc(100% - var(--cinema-fade)*.78),rgba(0,0,0,.7) calc(100% - var(--cinema-fade)*.55),rgba(0,0,0,.38) calc(100% - var(--cinema-fade)*.32),rgba(0,0,0,.1) calc(100% - var(--cinema-fade)*.12),transparent 100%);
+  mask-image:linear-gradient(0deg,#000 calc(100% - var(--cinema-fade)),rgba(0,0,0,.92) calc(100% - var(--cinema-fade)*.78),rgba(0,0,0,.7) calc(100% - var(--cinema-fade)*.55),rgba(0,0,0,.38) calc(100% - var(--cinema-fade)*.32),rgba(0,0,0,.1) calc(100% - var(--cinema-fade)*.12),transparent 100%);
+}
+/* A standalone band that carries the eye from the dark world into the ivory one,
+   through warm browns and champagne rather than grey. */
+.cinema-band{height:var(--cinema-fade);background:var(--cinema-to-ivory)}
+/* Scroll-linked dissolve: where the browser supports scroll-driven animations, the fade
+   at the bottom grows upwards as the section leaves the screen; the bottom edge is
+   always fully transparent, so no line appears. Elsewhere, and for reduced motion, it
+   keeps the still fade. */
+@property --cinema-dissolve{syntax:'<length-percentage>';inherits:false;initial-value:0%}
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    .cinema-dissolve{
+      -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - var(--cinema-fade) - var(--cinema-dissolve)),rgba(0,0,0,.7) calc(100% - (var(--cinema-fade) + var(--cinema-dissolve))*.55),rgba(0,0,0,.25) calc(100% - (var(--cinema-fade) + var(--cinema-dissolve))*.25),transparent 100%);
+      mask-image:linear-gradient(180deg,#000 calc(100% - var(--cinema-fade) - var(--cinema-dissolve)),rgba(0,0,0,.7) calc(100% - (var(--cinema-fade) + var(--cinema-dissolve))*.55),rgba(0,0,0,.25) calc(100% - (var(--cinema-fade) + var(--cinema-dissolve))*.25),transparent 100%);
+      animation:cinema-dissolve linear both;
+      animation-timeline:view();
+      animation-range:exit 0% exit 100%;
+    }
+  }
+}
+@keyframes cinema-dissolve{
+  from{--cinema-dissolve:0%}
+  to{--cinema-dissolve:65%}
+}
+
+/* ---------- 6. Forced colours and print: no decorative layers ---------- */
+@media (forced-colors:active){
+  .cinema-grain::after,.home-page .hero::after,.manifesto::after,body[class] footer.site-footer::before,
+  .cinema-vignette::before{display:none}
+}
+@media print{
+  .cinema-grain::after,.home-page .hero::after,.manifesto::after,body[class] footer.site-footer::before,
+  .cinema-vignette::before{display:none}
+}
+
+/* ---------- 7. Reduced motion ----------
+   The motion tokens collapse, so anything built on them stops. The bands of light that
+   travel along the announcement bar, the Studio ribbons and the promise strip are
+   decoration, so they stop too: this replaces the earlier choice to keep them moving
+   slowly for these visitors. */
+@media (prefers-reduced-motion:reduce){
+  :root{
+    --motion-instant:1ms;
+    --motion-fast:1ms;
+    --motion-base:1ms;
+    --motion-slow:1ms;
+    --motion-cinematic:1ms;
+  }
+  .luxury-ticker::after,.studio-ribbon::after,.assurance::before,.assurance::after{animation-name:none}
+}
