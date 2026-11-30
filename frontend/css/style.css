@@ -3095,3 +3095,176 @@ body:has(.search.open) .nav{background:var(--paper)}
   background:linear-gradient(180deg,transparent,var(--antique-gold));
 }
 .wishlist-page .empty-state strong{font-size:clamp(30px,3.4vw,44px);font-weight:300;margin-bottom:14px}
+
+/* ============================================================
+   Hybrid Luxury — product detail (Phase 3b)
+   /product (body.product-page). Presentation only: renderProduct(), sizes, the bag, the
+   wishlist, reviews, accordions and the related grid keep their scripts. Several rules
+   in luxury-enhancements.css are !important and stay as they are: the 1.15fr / .85fr
+   columns (about 7:5), the title and price typography, the description, the sticky
+   offset, the review headings' font and the review box's background and border.
+   ============================================================ */
+
+/* ---------- 1. Gallery ----------
+   Desktop: the photographs stacked at full column width, an editorial sequence beside the
+   sticky information. The third frame repeats the main photograph (it is already hidden
+   from screen readers), so it is not shown. */
+.product-page .gallery{grid-template-columns:1fr;gap:clamp(8px,.8vw,12px)}
+.product-page .gallery .gallery-image,
+.product-page .gallery .gallery-image:first-child{grid-column:auto;aspect-ratio:4/5}
+.product-page .gallery .gallery-image:nth-child(3){display:none}
+/* A failed photograph: main.js marks its <img> hidden, but a global img rule kept it on
+   screen as a broken image. Now only the "Image unavailable" panel shows, filling the frame. */
+.product-page .gallery .gallery-image img[hidden]{display:none}
+.product-page .gallery .gallery-fallback{
+  position:absolute;inset:0;
+  font-family:var(--serif);font-style:italic;font-size:18px;letter-spacing:.01em;color:var(--muted);
+}
+.product-page .gallery .gallery-fallback::before{content:"";position:absolute;inset:14px;border:1px solid var(--line);pointer-events:none}
+/* Loading: quiet ivory frames hold the space until the photographs arrive. */
+.product-page .gallery:empty{display:grid}
+.product-page .gallery:empty::before,
+.product-page .gallery:empty::after{
+  content:"";display:block;aspect-ratio:4/5;
+  background:linear-gradient(100deg,var(--paper-deep) 30%,var(--champagne-surface) 50%,var(--paper-deep) 70%);background-size:300% 100%;
+}
+@media (prefers-reduced-motion:no-preference){
+  .product-page .gallery:empty::before,.product-page .gallery:empty::after{animation:pdp-loading 1.6s var(--ease-standard) infinite}
+}
+@keyframes pdp-loading{from{background-position:100% 0}to{background-position:0 0}}
+
+/* ---------- 2. Information column ----------
+   Sticky beside the photographs (the existing position:sticky and its offset from
+   luxury-enhancements.css). It is sticky inside .detail, so it is released as the gallery
+   ends: a column taller than the window then scrolls up and shows its lower part, and
+   it can never run over the reviews or the footer. */
+.product-page .info .eyebrow{color:var(--antique-gold-dark)}
+.product-page .info .price{padding-bottom:20px;border-bottom:1px solid var(--line)}
+/* Size: the label and the size guide on one line, then the sizes. */
+.product-page .size-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:4px 0 10px}
+.product-page .size-head .label{margin:0}
+.product-page .size-guide-link{
+  display:inline-flex;align-items:center;min-height:44px;
+  font-size:var(--label-size-sm);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+  text-decoration:underline;text-decoration-color:var(--antique-line);text-underline-offset:5px;
+  transition:color var(--motion-fast) var(--ease-standard);
+}
+.product-page .size-guide-link:hover{color:var(--rouge)}
+.product-page .sizes{grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px}
+/* A single size (such as One Size) stays a compact chip rather than a second wide button. */
+.product-page .sizes button:only-child{max-width:160px}
+.product-page .sizes button{
+  min-height:50px;font-size:13px;letter-spacing:.06em;
+  transition:background var(--motion-fast) var(--ease-standard),color var(--motion-fast) var(--ease-standard),border-color var(--motion-fast) var(--ease-standard);
+}
+.product-page .sizes button:hover{border-color:var(--ink)}
+/* The chosen size: espresso, with a fine crimson rule along its foot. */
+.product-page .sizes button.active{background:var(--ink);color:var(--on-ink);border-color:var(--ink);box-shadow:inset 0 -2px 0 var(--rouge)}
+.product-page #sizeNotice:not([hidden]){display:flex;align-items:center;gap:10px;margin-top:12px;color:var(--rouge);font-size:13px}
+.product-page #sizeNotice:not([hidden])::before{content:"";flex:none;width:18px;height:1px;background:currentColor}
+/* Add to bag and the wishlist heart. */
+.product-page .detail-actions{grid-template-columns:minmax(0,1fr) 58px;gap:10px;margin-top:18px}
+.product-page .detail-actions .add{min-height:58px}
+.product-page .detail-actions .detail-wish{width:58px;min-width:58px;min-height:58px}
+/* The four promises as a compact two-by-two grid. */
+.product-page .details-list{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;margin-top:30px}
+.product-page .details-list>div{padding:14px 0;font-size:12.5px;line-height:1.55}
+.product-page .details-list strong{display:block;margin-bottom:3px;font-size:13px}
+.product-page .details-list br{display:none}
+.product-page .atelier-badge{margin-top:26px}
+/* Accordions: quiet headings, a crimson sign when open. They open and close through
+   luxury-enhancements.js, which shows and hides the text directly. */
+.product-page .pdp-accordion{margin-top:26px;border-top-color:var(--line)}
+.product-page .pdp-accordion-item{border-bottom-color:var(--line)}
+.product-page .pdp-accordion-toggle{min-height:52px;font-size:var(--label-size-sm);font-weight:500;letter-spacing:.16em}
+.product-page .pdp-accordion-item.open .pdp-accordion-toggle::after{color:var(--rouge)}
+.product-page .pdp-accordion-content{max-width:52ch;font-size:14px;color:var(--ink-2)}
+.product-page .pdp-accordion-content .inline-links{display:block;margin-top:10px;font-size:var(--label-size-sm);letter-spacing:.14em;text-transform:uppercase}
+.product-page .pdp-accordion-content .inline-links a{text-decoration:underline;text-decoration-color:var(--antique-line);text-underline-offset:4px}
+
+/* ---------- 3. Rhythm below the product ---------- */
+.product-page .detail{padding-bottom:var(--space-section-sm)}
+.product-page .detail+.intro{padding-top:var(--space-section-sm)}
+.product-page .detail+.intro::before{
+  content:"";display:block;width:1px;height:clamp(44px,5vw,72px);margin:0 auto clamp(28px,3vw,40px);
+  background:linear-gradient(180deg,transparent,var(--antique-gold));
+}
+
+/* ---------- 4. Reviews ----------
+   The summary (title, average, count) on the left; the reviews and the form on the right.
+   The review cards themselves are drawn by main.js with their own inline styles. */
+.product-page .reviews-section{
+  width:min(100%,1120px);margin-inline:auto;padding:var(--space-section-sm) var(--gutter);
+  display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);grid-template-rows:auto auto 1fr auto;
+  column-gap:clamp(32px,6vw,96px);align-items:start;border-top:1px solid var(--line);
+}
+.product-page .reviews-section>.eyebrow{grid-area:1 / 1}
+.product-page .reviews-head{grid-area:2 / 1}
+.product-page .reviews-list{grid-area:1 / 2 / 4 / 3;border-top:1px solid var(--line)}
+.product-page .write-review-box{grid-area:4 / 2;margin-top:32px;padding:clamp(24px,3vw,36px)}
+.product-page .reviews-title{margin:12px 0 14px;font-size:clamp(34px,3.4vw,48px);line-height:1.05}
+.product-page .reviews-avg{font-family:var(--serif);font-size:24px;letter-spacing:.02em}
+.product-page .reviews-count{margin-top:6px;font-size:var(--label-size-sm);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.product-page .reviews-list>p.muted{margin:0;padding:24px 0;font-family:var(--serif);font-style:italic;font-size:19px;line-height:1.5;color:var(--ink-2)}
+.product-page .write-review-title{margin:0 0 20px;font-size:28px;line-height:1.1}
+.product-page .review-field{margin-bottom:20px}
+.product-page .review-label{display:block;margin-bottom:6px;font-size:var(--label-size-sm);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2)}
+/* Full width, so the rating options are never cut off. */
+.product-page #reviewForm .forminput{width:100%;max-width:none}
+.product-page #reviewForm textarea.forminput{min-height:110px;resize:vertical}
+.product-page .review-msg{margin:0 0 14px;font-size:13px;line-height:1.6}
+.product-page .review-submit{width:auto;min-width:220px;padding:14px 30px}
+
+/* ---------- 5. Related pieces: the Phase 3a catalogue cards ---------- */
+.product-page .related-section{border-top:1px solid var(--line);padding:var(--space-section-sm) var(--gutter) var(--space-section)}
+.product-page .related-section .shop-head{display:block;margin-bottom:clamp(28px,3vw,44px)}
+.product-page .related-section .shop-head h2{margin:10px 0 0}
+#relatedGrid{grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:clamp(44px,5vw,72px) clamp(14px,1.8vw,26px)}
+#relatedGrid .product{display:flex;flex-direction:column}
+#relatedGrid .product-card-inner{display:flex;flex-direction:column;flex:1}
+#relatedGrid .product-card-inner>a{flex:1}
+#relatedGrid .badge{display:none}
+#relatedGrid .meta span:last-child{color:var(--ink-2)}
+
+/* ---------- 6. Not found and unavailable ---------- */
+.product-page #productDetail>div:only-child::before{
+  content:"";display:block;width:1px;height:56px;margin:0 auto 26px;
+  background:linear-gradient(180deg,transparent,var(--antique-gold));
+}
+.product-page #productDetail>div:only-child .display{font-weight:300}
+.product-page #productDetail>div:only-child .copy{max-width:44ch;margin-inline:auto}
+
+/* ---------- 7. Tablets and phones ----------
+   The photographs become a swipeable strip running to the screen edges: two side by side
+   on tablets, one with the edge of the next on phones. The title and price follow the
+   first photograph immediately. */
+@media (max-width:960px){
+  .product-page .gallery{
+    display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;
+    scroll-snap-type:x mandatory;scrollbar-width:none;
+    margin-inline:calc(var(--gutter) * -1);padding-inline:var(--gutter);scroll-padding-inline:var(--gutter);
+  }
+  .product-page .gallery::-webkit-scrollbar{display:none}
+  .product-page .gallery .gallery-image,
+  .product-page .gallery .gallery-image:first-child{flex:0 0 62%;scroll-snap-align:start}
+  /* The last photograph cannot reach the strip's starting edge, so it settles at the end. */
+  .product-page .gallery .gallery-image:nth-child(2){scroll-snap-align:end}
+  .product-page .gallery:empty::after{display:none}
+  .product-page .info{max-width:640px}
+  .product-page .reviews-section{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+  .product-page .reviews-section>.eyebrow,
+  .product-page .reviews-head,
+  .product-page .reviews-list,
+  .product-page .write-review-box{grid-area:auto}
+  .product-page .reviews-head{margin-bottom:20px}
+  #relatedGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(34px,6vw,48px) clamp(10px,2.4vw,18px)}
+}
+@media (max-width:760px){
+  .product-page .gallery .gallery-image,
+  .product-page .gallery .gallery-image:first-child{flex-basis:88%}
+  .product-page .sizes{grid-template-columns:repeat(auto-fit,minmax(56px,1fr))}
+  .product-page .review-submit{width:100%}
+  #relatedGrid .meta{flex-direction:column;gap:4px}
+  #relatedGrid .meta span:first-child{font-size:17px;line-height:1.2}
+  #relatedGrid .meta span:last-child{font-size:12.5px}
+}
