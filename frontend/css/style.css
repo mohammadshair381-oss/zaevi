@@ -2920,3 +2920,178 @@ body[class] footer.site-footer::before{z-index:0}
   .luxury-ticker{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
   .luxury-ticker::-webkit-scrollbar{display:none}
 }
+
+/* ============================================================
+   Hybrid Luxury — catalogue and search (Phase 3a)
+   /women, /men and /collections (body.catalog-page), /wishlist, the search overlay and
+   quick view. Only presentation changes here: product data, filtering, sorting, search
+   and quick view keep their scripts. Catalogue rules are scoped to .catalog because the
+   admin console also loads this file and uses .filter on its own selects.
+   ============================================================ */
+
+/* ---------- 1. Category heroes: a shorter editorial opening, then the warm band ----------
+   The photograph already fades into the hero's own background at its foot; that
+   background is now --cinema-1, the colour the band starts from, so no seam shows. The
+   unused ::before layer carries the film grain. */
+.catalog-page .pagehero--edit{
+  min-height:min(68vh,720px);min-height:min(68svh,720px);
+  background:var(--cinema-1);
+}
+.catalog-page .pagehero--edit::before{
+  display:block;inset:0;z-index:1;animation:none;
+  background:var(--grain);background-size:160px 160px;opacity:var(--grain-opacity);
+  -webkit-mask-image:none;mask-image:none;
+}
+@media (max-width:760px){
+  .catalog-page .pagehero--edit{min-height:56vh;min-height:56svh}
+}
+.catalog-page .category-transition{position:relative;margin-top:-1px}
+.catalog-page .category-transition::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:var(--grain);background-size:160px 160px;opacity:var(--grain-opacity);
+  -webkit-mask-image:linear-gradient(180deg,#000,transparent 70%);mask-image:linear-gradient(180deg,#000,transparent 70%);
+}
+
+/* ---------- 2. Toolbar: title, filter tabs and sort ----------
+   One grid: title and sort on the first line and the tabs below it; from 1280px all
+   three share one line above a hairline. The tabs' own 1.5px underline is set by
+   luxury-enhancements.css; the active tab adds a crimson line drawn exactly over it. */
+.catalog .tools{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title sort" "filters filters";
+  align-items:end;column-gap:clamp(20px,3vw,48px);row-gap:clamp(16px,1.8vw,24px);
+  margin-bottom:clamp(30px,3.4vw,48px);padding-bottom:0;border-bottom:0;
+}
+.catalog .tools>div:first-child{grid-area:title;min-width:0}
+.catalog .tools-right{display:contents}
+.catalog .filters{grid-area:filters;margin-top:0;gap:0 clamp(18px,2vw,30px);border-bottom:1px solid var(--line)}
+.catalog .sort{grid-area:sort;min-width:170px;margin-bottom:4px;cursor:pointer;font-size:var(--label-size-sm);letter-spacing:.14em}
+.catalog .filter{font-weight:400;letter-spacing:.16em}
+.catalog .filter::after{
+  content:"";position:absolute;left:0;right:0;bottom:-1.5px;height:1.5px;background:var(--rouge);
+  transform:scaleX(0);transform-origin:left center;transition:transform var(--motion-base) var(--ease-emphasis);
+}
+.catalog .filter.active::after{transform:scaleX(1)}
+@media (min-width:1280px){
+  .catalog .tools{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"title filters sort";border-bottom:1px solid var(--line)}
+  .catalog .tools>div:first-child{padding-bottom:18px}
+  .catalog .filters{border-bottom:0}
+  .catalog .sort{margin-bottom:12px}
+}
+/* Tablets and phones: one swipeable row of tabs that fades at the edge and snaps. */
+@media (max-width:960px){
+  .catalog .filters{
+    padding-right:44px;scroll-snap-type:x proximity;
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent);
+    mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent);
+  }
+  .catalog .filter{scroll-snap-align:start}
+  .catalog .sort{min-width:0;max-width:46vw}
+}
+/* Phones: the title takes the full width; a compact sort shares the line with the tabs. */
+@media (max-width:760px){
+  .catalog .tools{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title title" "filters sort";column-gap:14px}
+  .catalog .filters{min-width:0}
+  .catalog .sort{max-width:none;width:118px;margin-bottom:0;padding-right:22px;letter-spacing:.1em;align-self:stretch}
+}
+/* Only categories that hold a piece on this page are offered, so no tab leads to an empty
+   grid. Until the pieces have loaded, the row keeps its space but stays hidden. */
+.catalog:not(:has(#catalogGrid .product)) .filters{visibility:hidden}
+.catalog:not(:has(.product[data-cat="Dresses"])) .filter[data-filter="Dresses"],
+.catalog:not(:has(.product[data-cat="Tailoring"])) .filter[data-filter="Tailoring"],
+.catalog:not(:has(.product[data-cat="Outerwear"])) .filter[data-filter="Outerwear"],
+.catalog:not(:has(.product[data-cat="Tops"])) .filter[data-filter="Tops"],
+.catalog:not(:has(.product[data-cat="Shirts"])) .filter[data-filter="Shirts"],
+.catalog:not(:has(.product[data-cat="Trousers"])) .filter[data-filter="Trousers"],
+.catalog:not(:has(.product[data-cat="Bags"])) .filter[data-filter="Bags"],
+.catalog:not(:has(.product[data-cat="Shoes"])) .filter[data-filter="Shoes"]{display:none}
+
+/* ---------- 3. Grids: four, three, then two columns ---------- */
+#catalogGrid,#wishGrid,.search .search-results{
+  grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;
+  gap:clamp(44px,5vw,72px) clamp(14px,1.8vw,26px);
+}
+@media (max-width:1279px){
+  #catalogGrid,#wishGrid,.search .search-results{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:960px){
+  #catalogGrid,#wishGrid,.search .search-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(34px,6vw,48px) clamp(10px,2.4vw,18px)}
+}
+
+/* ---------- 4. Product cards ----------
+   Each card is a column, so on touch screens the actions below the text line up across
+   a row whatever the length of the names. Badges become quiet ivory labels. */
+:is(#catalogGrid,#wishGrid,.search-results) .product{display:flex;flex-direction:column}
+:is(#catalogGrid,#wishGrid,.search-results) .product-card-inner{display:flex;flex-direction:column;flex:1}
+:is(#catalogGrid,#wishGrid,.search-results) :is(.product>a,.product-card-inner>a){flex:1}
+:is(#catalogGrid,#wishGrid,.search-results) .badge{
+  top:12px;left:12px;padding:5px 8px 4px;
+  background:rgba(251,249,245,.62);border:1px solid rgba(23,19,17,.1);
+  color:var(--ink-2);font-weight:400;letter-spacing:.14em;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+}
+:is(#catalogGrid,#wishGrid,.search-results) .meta span:last-child{color:var(--ink-2)}
+/* Narrow cards: the price moves under the name instead of squeezing it. */
+@media (max-width:760px){
+  :is(#catalogGrid,#wishGrid,.search-results) .meta{flex-direction:column;gap:4px}
+  :is(#catalogGrid,#wishGrid,.search-results) .meta span:first-child{font-size:17px;line-height:1.2}
+  :is(#catalogGrid,#wishGrid,.search-results) .meta span:last-child{font-size:12.5px}
+  :is(#catalogGrid,#wishGrid,.search-results) .badge{top:8px;left:8px;padding:4px 6px 3px;font-size:10px}
+}
+
+/* ---------- 5. Collections: the homepage's editorial thread and Women / Men composition ---------- */
+.catalog-page .intro::before{
+  content:"";display:block;width:1px;height:clamp(44px,5vw,72px);margin:0 auto clamp(28px,3vw,40px);
+  background:linear-gradient(180deg,transparent,var(--antique-gold));
+}
+.catalog-page .split .tile::after{background:linear-gradient(0deg,rgba(10,7,6,.8) 0,rgba(10,7,6,.26) 34%,transparent 62%)}
+.catalog-page .split .tile-copy h2{font-weight:300;font-size:clamp(52px,6vw,88px)}
+.catalog-page .split .tile-copy .eyebrow{color:var(--maison-champagne)}
+@media (min-width:961px){
+  .catalog-page .split{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start;gap:clamp(18px,2.2vw,32px)}
+  .catalog-page .split .tile.w{height:min(82vh,860px)}
+  .catalog-page .split .tile.m{height:min(68vh,720px);margin-top:clamp(80px,9vw,150px)}
+}
+
+/* ---------- 6. Search ----------
+   A fully opaque ivory overlay (nothing of the page shows through), results in the
+   catalogue grid, and the searching / no-results / unavailable lines set as a centred
+   editorial note under a gold thread. */
+.search{background:var(--paper)}
+body:has(.search.open) .nav{background:var(--paper)}
+.search .search-results>.eyebrow{
+  grid-column:1 / -1;display:flex;flex-direction:column;align-items:center;gap:20px;
+  padding:clamp(36px,7vh,80px) 0;text-align:center;
+  font-size:var(--label-size);letter-spacing:.2em;color:var(--ink-2);
+}
+.search .search-results>.eyebrow::before{
+  content:"";display:block;width:1px;height:48px;margin:0;border:0;
+  background:linear-gradient(180deg,transparent,var(--antique-gold));
+}
+.search .search-results>.eyebrow::after{content:none}
+
+/* ---------- 7. Quick view ----------
+   The panel is built by luxury-enhancements.js with inline styles, so only the frame is
+   restyled: an ivory dialog over a warm dark veil, a framed 4:5 photograph, and the text
+   column centred beside it (no empty gap above the buttons). On phones the photograph
+   is shorter, so the sizes and Add to bag come into view. */
+.quick-view-overlay{background:rgba(17,12,10,.58)}
+.quick-view-dialog{width:min(960px,94vw);background:var(--paper-soft);border-color:var(--line);box-shadow:0 50px 140px -30px rgba(10,7,6,.55)}
+.quick-view-content{align-self:center}
+.quick-view-img{display:block;height:auto;min-height:0;aspect-ratio:4/5;max-height:min(80vh,680px)}
+#quickViewContent>div:first-child{overflow:hidden}
+#quickViewContent>div:first-child::after{content:"";position:absolute;inset:12px;border:1px solid rgba(243,238,231,.42);pointer-events:none}
+@media (max-width:768px){
+  .quick-view-overlay{padding:12px}
+  .quick-view-dialog{max-height:92vh}
+  .quick-view-img{aspect-ratio:auto;height:38vh;max-height:none;object-position:center 22%}
+  .quick-view-content{padding:22px 20px 24px}
+}
+
+/* ---------- 8. Wishlist: the full container width and an editorial empty state ---------- */
+.wishlist-page .section{width:min(100%,var(--container))}
+.wishlist-page .empty-state{padding:clamp(48px,8vw,96px) 0;border-top:1px solid var(--line)}
+.wishlist-page .empty-state::before{
+  content:"";display:block;width:1px;height:56px;margin:0 auto 28px;
+  background:linear-gradient(180deg,transparent,var(--antique-gold));
+}
+.wishlist-page .empty-state strong{font-size:clamp(30px,3.4vw,44px);font-weight:300;margin-bottom:14px}
