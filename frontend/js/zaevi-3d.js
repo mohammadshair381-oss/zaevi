@@ -2,17 +2,22 @@
  * ZAEVI — Maison 3D
  *
  * 1. Hero silk: a live WebGL scene of draped crimson satin with drifting champagne dust,
- *    shown only in the homepage banner. It follows the pointer, ripples when clicked,
- *    pauses when off screen, and moves at half speed for visitors who prefer reduced
- *    motion. Without WebGL the banner keeps its CSS silk gradient.
+ *    shown only in the homepage banner. It follows the pointer, ripples when clicked and
+ *    pauses when off screen. For visitors who prefer reduced motion it is drawn once and
+ *    stays still. Without WebGL the banner keeps its CSS silk gradient.
  * 2. Coverflow: the New Season pieces on a 3D carousel that can be dragged, swiped,
  *    stepped with the arrow keys or buttons, and that flows continuously on its own until the visitor
  *    clicks a card (resting the cursor on the front card pauses it).
+ * 3. Hero installation: real product photographs, framed and labelled, hung at different
+ *    depths in front of the silk like a gallery installation. They are photographs, shown
+ *    as photographs (not 3D models of the garments). Each links to its product page.
+ * 4. House Signatures: the homepage grid shows the house-edit pieces in an editorial
+ *    layout, so it does not repeat the New Season pieces of the coverflow.
  *
  * Site Studio drives the silk through window.zaeviStage.setLook(look):
  *   look.accent     rouge | sapphire | emerald | amber   (silk colour)
  *   look.silkColor  silk | monolith                      (brand colour or noir)
- *   look.motion     still | calm | normal | lively
+ *   look.motion     still | calm | normal | lively       (also the installation's drift)
  *   look.silkEnabled false hides the silk and shows the gradient instead.
  */
 (function () {
@@ -26,10 +31,12 @@
   // Studio can publish a look before the scene exists; the latest one is kept here.
   var pendingLook = null;
   var stage = null;
+  var installation = null;
   window.zaeviStage = {
     setLook: function (look) {
       pendingLook = look || {};
       if (stage) stage.setLook(pendingLook);
+      if (installation) installation.setMotion(pendingLook.motion);
     },
     ripple: function (x, y, strength) {
       if (stage) stage.ripple(x, y, strength);
@@ -275,6 +282,7 @@
       return hit ? silk.worldToLocal(hit.point.clone()) : null;
     }
     hero.addEventListener('pointermove', function (e) {
+      if (reducedMotion) return;
       pointerIn = true;
       var p = toSilk(e.clientX, e.clientY);
       if (p) uniforms.uPointer.value.set(p.x, p.y);
@@ -292,6 +300,7 @@
     });
 
     function ripple(clientX, clientY, strength) {
+      if (reducedMotion) return;
       var p = toSilk(clientX, clientY);
       if (!p) return;
       uniforms.uRippleOrigin.value.set(p.x, p.y);
@@ -301,7 +310,8 @@
     }
 
     // ---- Loop ----
-    var GENTLE = reducedMotion ? 0.5 : 1;
+    // Reduced motion: speed 0, so the loop draws one frame and stops (as Studio's "still").
+    var GENTLE = reducedMotion ? 0 : 1;
     var speed = GENTLE;
     var time = 6;
     var last = 0;
@@ -410,7 +420,7 @@
     if (productsPromise) return productsPromise;
     function fromApi(rows) {
       return rows.map(function (p) {
-        return { id: p.id, name: p.name, price: p.price, img: p.imageUrl, hover: p.hoverImageUrl, cat: p.category || p.cat };
+        return { id: p.id, name: p.name, price: p.price, img: p.imageUrl, hover: p.hoverImageUrl, cat: p.category || p.cat, available: p.available };
       });
     }
     productsPromise = fetch('/api/products?limit=100', { credentials: 'same-origin' })
@@ -444,13 +454,49 @@
   }
 
   // ---------------------------------------------------------------------------
+  // Homepage curation, shared by the coverflow, the hero installation and House Signatures
+  // ---------------------------------------------------------------------------
+  // ZV012's photograph shows another fashion house's monogram, so the owner decided
+  // (2026-11-22) that it is kept in the catalogue but never used in promotional, hero,
+  // editorial or installation visuals.
+  var EXCLUDED_FROM_PROMOTION = { ZV012: true };
+  // New Season follows the catalogue's own rule for the NEW badge (main.js card()): the
+  // first six pieces. Everything else is a house-edit piece.
+  function isNewSeason(p) {
+    var n = parseInt(String(p.id).slice(-3), 10);
+    return n >= 1 && n <= 6;
+  }
+  // House Signatures opens with these pieces, in this order; any other house pieces follow.
+  var SIGNATURE_LEAD = ['ZV010', 'ZV011', 'ZV007', 'ZV008', 'ZV009'];
+  function signatureRank(p) {
+    var i = SIGNATURE_LEAD.indexOf(p.id);
+    return i === -1 ? SIGNATURE_LEAD.length : i;
+  }
+  function curate(products) {
+    var pool = (products || []).filter(function (p) {
+      return p && p.id && !EXCLUDED_FROM_PROMOTION[p.id] && p.available !== false && safeImage(p.img);
+    });
+    var season = pool.filter(isNewSeason);
+    if (season.length < 3) season = pool.slice(0, 8);
+    var house = pool.filter(function (p) { return season.indexOf(p) === -1; });
+    // A stable sort: listed pieces first in their order, the rest in catalogue order.
+    house = house.map(function (p, i) { return { p: p, i: i }; })
+      .sort(function (a, b) { return signatureRank(a.p) - signatureRank(b.p) || a.i - b.i; })
+      .map(function (x) { return x.p; });
+    // Too few house pieces: show New Season pieces from the end of the list, so the grid
+    // still does not open with the coverflow's first piece.
+    if (house.length < 3) house = house.concat(season.slice().reverse()).slice(0, 5);
+    return { season: season, house: house.slice(0, 5) };
+  }
+
+  // ---------------------------------------------------------------------------
   // 2. Coverflow: New Season pieces on a 3D carousel
   // ---------------------------------------------------------------------------
   function initCoverflows() {
     var hosts = doc.querySelectorAll('[data-coverflow]');
     if (!hosts.length) return;
     loadProducts().then(function (products) {
-      var list = (products || []).filter(function (p) { return p && p.id && safeImage(p.img); }).slice(0, 12);
+      var list = curate(products).season.slice(0, 12);
       if (list.length < 3) return;
       hosts.forEach(function (host) { buildCoverflow(host, list); });
     });
@@ -745,9 +791,168 @@
   }
 
   // ---------------------------------------------------------------------------
+  // 3. Hero installation: framed product photographs hung in depth in front of the silk
+  // ---------------------------------------------------------------------------
+  // Order matters: the first piece hangs in front, the others behind it. Pieces that are
+  // missing or unavailable are replaced by the next New Season pieces.
+  var INSTALLATION_PIECES = ['ZV001', 'ZV006', 'ZV002'];
+
+  function initInstallation() {
+    var hero = doc.querySelector('.home-page .hero');
+    var host = hero && hero.querySelector('[data-hero-installation]');
+    if (!host) return null;
+    var rig = host.querySelector('[data-hero-rig]');
+    var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+    var wide = window.matchMedia('(min-width: 961px)');
+    var motion = 'normal';
+    var built = false;
+
+    // ---- Build the plates from real product data ----
+    loadProducts().then(function (products) {
+      var season = curate(products).season;
+      var chosen = INSTALLATION_PIECES.map(function (id) {
+        return season.filter(function (p) { return p.id === id; })[0];
+      }).filter(Boolean);
+      season.forEach(function (p) { if (chosen.length < 3 && chosen.indexOf(p) === -1) chosen.push(p); });
+      if (chosen.length < 2) return;
+      var roles = ['front', 'left', 'right'];
+      var images = [];
+      chosen.slice(0, 3).forEach(function (p, i) {
+        var plate = doc.createElement('a');
+        plate.className = 'hero-plate hero-plate--' + roles[i];
+        plate.href = 'product?id=' + encodeURIComponent(p.id);
+        plate.style.setProperty('--i', String(i));
+        var frame = doc.createElement('span');
+        frame.className = 'hero-plate-frame';
+        var img = doc.createElement('img');
+        img.src = safeImage(p.img);
+        img.alt = '';
+        img.decoding = 'async';
+        img.width = 1200;
+        img.height = 1800;
+        frame.appendChild(img);
+        var label = doc.createElement('span');
+        label.className = 'hero-plate-label';
+        var name = doc.createElement('span');
+        name.className = 'hero-plate-name';
+        name.textContent = p.name;
+        var cat = doc.createElement('span');
+        cat.className = 'hero-plate-cat';
+        cat.textContent = p.cat || '';
+        label.appendChild(name);
+        label.appendChild(cat);
+        plate.appendChild(frame);
+        plate.appendChild(label);
+        rig.appendChild(plate);
+        images.push(img);
+      });
+      host.setAttribute('role', 'group');
+      host.setAttribute('aria-label', 'Pieces from the collection');
+      built = true;
+      // The plates enter once their photographs can be drawn (or after 2.5s at most).
+      var decoded = images.map(function (img) {
+        return img.decode ? img.decode().catch(function () {}) : Promise.resolve();
+      });
+      var timeout = new Promise(function (resolve) { setTimeout(resolve, 2500); });
+      Promise.race([Promise.all(decoded), timeout]).then(function () {
+        requestAnimationFrame(function () { host.classList.add('is-in'); });
+      });
+    });
+
+    // ---- Camera: leans with a fine pointer on wide screens ----
+    var cam = { x: 0, y: 0 };
+    var camTarget = { x: 0, y: 0 };
+    var camRaf = 0;
+    function cameraAllowed() {
+      return !reducedMotion && motion !== 'still' && finePointer.matches && wide.matches;
+    }
+    function camTick() {
+      cam.x += (camTarget.x - cam.x) * 0.06;
+      cam.y += (camTarget.y - cam.y) * 0.06;
+      host.style.setProperty('--cam-x', cam.x.toFixed(3) + 'deg');
+      host.style.setProperty('--cam-y', cam.y.toFixed(3) + 'deg');
+      if (Math.abs(camTarget.x - cam.x) > 0.01 || Math.abs(camTarget.y - cam.y) > 0.01) camRaf = requestAnimationFrame(camTick);
+      else camRaf = 0;
+    }
+    function aim(x, y) {
+      camTarget.x = x;
+      camTarget.y = y;
+      if (!camRaf) camRaf = requestAnimationFrame(camTick);
+    }
+    hero.addEventListener('pointermove', function (e) {
+      if (!cameraAllowed() || e.pointerType !== 'mouse') return;
+      var r = hero.getBoundingClientRect();
+      var nx = (e.clientX - r.left) / r.width - 0.5;
+      var ny = (e.clientY - r.top) / r.height - 0.5;
+      aim(-ny * 6, nx * 9);
+    }, { passive: true });
+    hero.addEventListener('pointerleave', function () { aim(0, 0); });
+
+    // ---- Scroll: the installation lifts away as the hero leaves the screen ----
+    var heroVisible = true;
+    var scrollRaf = 0;
+    function applyExit() {
+      scrollRaf = 0;
+      var h = Math.max(1, hero.offsetHeight);
+      var exit = Math.max(0, Math.min(1, window.scrollY / h));
+      host.style.setProperty('--exit', exit.toFixed(3));
+    }
+    window.addEventListener('scroll', function () {
+      if (reducedMotion || !heroVisible || scrollRaf) return;
+      scrollRaf = requestAnimationFrame(applyExit);
+    }, { passive: true });
+
+    // ---- Pause the drift whenever the hero is off screen or the tab is hidden ----
+    function syncPause() { host.classList.toggle('is-paused', !heroVisible || doc.hidden); }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        heroVisible = entries[0].isIntersecting;
+        syncPause();
+        if (heroVisible && !reducedMotion) applyExit();
+      }).observe(hero);
+    }
+    doc.addEventListener('visibilitychange', syncPause);
+
+    function setMotion(value) {
+      motion = value === 'still' || value === 'calm' || value === 'lively' ? value : 'normal';
+      host.setAttribute('data-motion', motion);
+      if (!cameraAllowed()) aim(0, 0);
+    }
+    setMotion(pendingLook && pendingLook.motion);
+    return { setMotion: setMotion, isBuilt: function () { return built; } };
+  }
+
+  // ---------------------------------------------------------------------------
+  // 4. House Signatures: house-edit pieces in an editorial layout
+  // ---------------------------------------------------------------------------
+  // main.js draws its usual grid into #homeGrid first. Once its products are loaded, the
+  // grid is redrawn with the curated pieces through the same hook Site Studio's product
+  // sections use (window.__zaeviStorefront.renderCards), so the cards keep the wishlist,
+  // quick view and second photograph. If anything is missing, main.js's grid stays.
+  function initSignatures() {
+    var grid = doc.getElementById('homeGrid');
+    if (!grid || !doc.body.classList.contains('home-page')) return;
+    var tries = 0;
+    (function attempt() {
+      var shop = window.__zaeviStorefront;
+      var all = shop && typeof shop.getProducts === 'function' ? shop.getProducts() : [];
+      if (!all || !all.length) {
+        if (++tries < 80) setTimeout(attempt, 150);
+        return;
+      }
+      var house = curate(all).house;
+      if (house.length < 3 || typeof shop.renderCards !== 'function') return;
+      shop.renderCards(grid, house);
+      grid.classList.add('is-editorial');
+    })();
+  }
+
+  // ---------------------------------------------------------------------------
   function init() {
     stage = initHeroSilk();
+    installation = initInstallation();
     initCoverflows();
+    initSignatures();
   }
 
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init);

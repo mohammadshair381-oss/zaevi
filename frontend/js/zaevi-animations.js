@@ -371,10 +371,19 @@
   // without ever stopping. A ribbon slows to a quarter of its speed under the pointer so
   // its links stay easy to click, then picks up again. Speed and direction come from the
   // ribbon's own settings (Site Studio writes them as the animation duration and direction).
-  // For visitors who prefer reduced motion, ribbons keep moving at half speed.
+  // For visitors who prefer reduced motion, every ribbon stands still; the announcement
+  // bar can then be scrolled sideways by hand (style.css), so no announcement is lost.
   function initRibbons() {
     const SELECTOR = '.luxury-ticker-track, .studio-ribbon-track';
-    const gentle = prefersReducedMotion ? 0.5 : 1;
+    if (prefersReducedMotion) {
+      // is-flowing switches off the CSS keyframe loop; without a transform the band rests
+      // at its start. Ribbons that Site Studio adds later are caught by the observer.
+      const still = () => document.querySelectorAll(SELECTOR).forEach((track) => track.classList.add('is-flowing'));
+      still();
+      new MutationObserver(still).observe(document.body, { childList: true, subtree: true });
+      return;
+    }
+    const gentle = 1;
     const states = new WeakMap();
     let tracks = [];
     let refreshQueued = false;
@@ -474,7 +483,9 @@
 
   function initLiveEffects() {
     initRibbons();
-    initMarquee();
+    // The homepage serif marquee ("The Art of Elegance ✦ Made to Order ✦ ...") repeated the
+    // hero headline and the promise strip, so the cinematic homepage no longer creates it
+    // (Phase 2). initMarquee is kept unchanged for reference.
     if (prefersReducedMotion) return;
     initScrollProgress();
     initHeadlineRise();
