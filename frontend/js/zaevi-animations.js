@@ -496,7 +496,9 @@
   // 8. Initialize Everything on DOM Ready
   // =========================================================================
   function initMotionEngine() {
-    initLuxuryCursor();
+    // The circle that followed the pointer is switched off at the owner's request
+    // (2026-11-30); the normal cursor is used everywhere. initLuxuryCursor is kept
+    // unchanged for reference.
     initPageVeil();
     initMagneticButtons();
     initScrollAnimations();

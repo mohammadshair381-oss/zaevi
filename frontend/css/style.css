@@ -3268,3 +3268,43 @@ body:has(.search.open) .nav{background:var(--paper)}
   #relatedGrid .meta span:first-child{font-size:17px;line-height:1.2}
   #relatedGrid .meta span:last-child{font-size:12.5px}
 }
+
+/* ============================================================
+   ZAEVI cursor
+   A slim espresso arrowhead outlined in ivory (it reads on the dark hero and on the ivory
+   pages alike) with the crimson sparkle of the ZAEVI wordmark. Over anything that can be
+   clicked it turns crimson and the sparkle turns gold. It is an image cursor drawn by
+   the browser: nothing follows the pointer and nothing runs in a loop. Text fields keep
+   the text cursor, the New Season carousel keeps its grab hand, disabled controls keep
+   theirs. Storefront pages only (body[class]; the admin console's body has no class),
+   mouse and trackpad only, and not in forced-colours (high-contrast) mode.
+   ============================================================ */
+:root{
+  --zaevi-cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M4 3 22 15.5 13 16.8 9.5 25Z' fill='%23171311' stroke='%23f6f2eb' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M24.5 20.5 25.6 23.4 28.5 24.5 25.6 25.6 24.5 28.5 23.4 25.6 20.5 24.5 23.4 23.4Z' fill='%23a8101f' stroke='%23f6f2eb' stroke-width='.8' stroke-linejoin='round'/%3E%3C/svg%3E") 4 3,auto;
+  --zaevi-cursor-pointer:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M4 3 22 15.5 13 16.8 9.5 25Z' fill='%23a8101f' stroke='%23f6f2eb' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M24.5 19.5 25.9 23.1 29.5 24.5 25.9 25.9 24.5 29.5 23.1 25.9 19.5 24.5 23.1 23.1Z' fill='%23c9a46a' stroke='%23171311' stroke-width='.8' stroke-linejoin='round'/%3E%3C/svg%3E") 4 3,pointer;
+}
+@media (hover:hover) and (pointer:fine) and (forced-colors:none){
+  body[class]{cursor:var(--zaevi-cursor)}
+  /* !important only here: a few controls set cursor:pointer inline from scripts and markup
+     that are not edited (the sign-in tabs and review "Helpful" button in main.js, the
+     quick-view sizes and the clickable Journal story cards in luxury-enhancements.js, the
+     FAQ tabs), and an
+     inline style can only be overridden this way. */
+  body[class] :is(a[href],button:not(:disabled),[role="button"],[role="tab"],label[for],summary,select:not(:disabled),
+    input:is([type="checkbox"],[type="radio"],[type="submit"],[type="button"],[type="file"]):not(:disabled),[data-wish],[data-qv],[data-qa],
+    .journal-page .catalog .product){
+    cursor:var(--zaevi-cursor-pointer)!important;
+  }
+  body[class] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="file"]),textarea,[contenteditable="true"]){cursor:text}
+  body[class] .coverflow.is-dragging .coverflow-stage,
+  body[class] .coverflow.is-dragging .coverflow-stage *{cursor:grabbing!important}
+}
+
+/* ---------- Page scrollbar: hidden on the storefront ----------
+   The window's own scrollbar (an ivory track from luxury-enhancements.css, which showed
+   as a white strip beside the dark hero) is hidden. The page still scrolls with the
+   wheel, trackpad, keyboard and touch, and the crimson progress line at the top shows
+   the position. Storefront only: the admin console (whose body has no class) keeps its
+   scrollbar, and inner panels (bag, search, quick view) keep theirs. */
+html:has(>body[class]){scrollbar-width:none}
+html:has(>body[class])::-webkit-scrollbar{display:none;width:0;height:0}
